@@ -2,95 +2,165 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SATCOM 240–280 MHz // Live Spectrum</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SATCOM 240–270 MHz // Live Spectrum</title>
     <style>
         * { box-sizing: border-box; }
-        body {
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
             background: #0d1117;
             color: #c9d1d9;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-            margin: 0;
-            padding: 15px;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            align-items: center;
         }
         .header {
+            flex: 0 0 auto;
             width: 100%;
-            max-width: 1400px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
+            gap: 8px 14px;
+            padding: 8px 12px;
+            background: #161b22;
             border-bottom: 1px solid #30363d;
-            font-size: 14px;
+            font-size: 13px;
         }
-        .title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .title-group { display: flex; align-items: center; gap: 10px; }
         .badge-live {
             background: #238636;
             color: #fff;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 4px;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 11px;
         }
         .nav-link {
             color: #58a6ff;
             text-decoration: none;
             border: 1px solid #30363d;
-            padding: 4px 10px;
+            padding: 3px 8px;
             border-radius: 4px;
-            background: #161b22;
-            transition: 0.2s;
+            background: #0d1117;
+            font-size: 12px;
+            white-space: nowrap;
         }
         .nav-link:hover { background: #30363d; }
-        #cursor-info { font-family: monospace; color: #79c0ff; font-size: 14px; }
-        #status { font-family: monospace; color: #8b949e; font-size: 13px; }
-        .container {
-            position: relative;
+        #cursor-info { font-family: monospace; color: #79c0ff; font-size: 13px; white-space: nowrap; }
+        #status { font-family: monospace; color: #8b949e; font-size: 12px; white-space: nowrap; }
+
+        .markers-bar {
+            flex: 0 0 auto;
             width: 100%;
-            max-width: 1400px;
-            border: 1px solid #30363d;
-            background: #000;
-            border-radius: 4px;
-            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: #0d1117;
+            border-bottom: 1px solid #30363d;
+            overflow-x: auto;
+            scrollbar-width: none;
         }
-        canvas { display: block; width: 100%; image-rendering: pixelated; }
-        #ruler { height: 28px; background: #161b22; border-bottom: 1px solid #30363d; }
-        #spectrum { height: 170px; border-bottom: 1px solid #30363d; }
-        #waterfall { height: 500px; cursor: crosshair; }
-        .controls {
+        .markers-bar::-webkit-scrollbar { display: none; }
+        .markers-title {
+            font-size: 11px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 4px;
+            white-space: nowrap;
+        }
+        .marker-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .marker-chip:hover {
+            background: #21262d;
+            border-color: #58a6ff;
+        }
+        .marker-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .container {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
             width: 100%;
-            max-width: 1400px;
-            margin-top: 12px;
+            min-height: 0;
+            background: #000;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            touch-action: none;
+        }
+        #ruler { flex: 0 0 36px; height: 36px; background: #161b22; border-bottom: 1px solid #30363d; cursor: pointer; }
+        #spectrum { flex: 0 0 23%; min-height: 95px; max-height: 210px; border-bottom: 1px solid #30363d; cursor: crosshair; }
+        #waterfall { flex: 1 1 auto; min-height: 120px; cursor: grab; }
+        #waterfall:active { cursor: grabbing; }
+
+        .controls {
+            flex: 0 0 auto;
+            width: 100%;
             display: flex;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 8px 14px;
             align-items: center;
             justify-content: space-between;
-            font-size: 13px;
+            font-size: 12px;
             background: #161b22;
-            padding: 10px 15px;
-            border: 1px solid #30363d;
-            border-radius: 4px;
+            padding: 8px 12px;
+            border-top: 1px solid #30363d;
         }
-        .group { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+        .group { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
         button {
             background: #21262d;
             color: #c9d1d9;
             border: 1px solid #30363d;
-            padding: 5px 12px;
+            padding: 5px 10px;
             border-radius: 4px;
             cursor: pointer;
             font-family: inherit;
+            font-size: 12px;
+            touch-action: manipulation;
         }
-        button:hover { background: #30363d; }
-        button.active { background: #1f6feb; border-color: #388bfd; color: #fff; }
-        input[type="range"] { vertical-align: middle; width: 110px; }
+        button:hover, button:active { background: #30363d; }
+        label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+        input[type="range"] { vertical-align: middle; width: 95px; margin: 0; }
+        .hint { color: #8b949e; font-size: 11px; }
+
+        @media (max-width: 768px) {
+            .header { padding: 6px 8px; font-size: 12px; gap: 4px 8px; }
+            .markers-bar { padding: 4px 8px; }
+            #cursor-info { order: 3; width: 100%; font-size: 12px; color: #79c0ff; }
+            #spectrum { flex: 0 0 20%; min-height: 80px; }
+            .controls { padding: 6px 8px; gap: 6px 10px; }
+            button { padding: 6px 9px; }
+            input[type="range"] { width: 75px; }
+            .hint { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -98,28 +168,36 @@
     <div class="header">
         <div class="title-group">
             <span class="badge-live">LIVE</span>
-            <b>SATCOM UHF</b>
-            <a href="/satcom-snapshots/" class="nav-link">Архив снимков (HackRF)</a>
+            <b>SATCOM 240–270 MHz</b>
+            <a href="/satcom-snapshots/" class="nav-link">Архив снимков</a>
         </div>
-        <div id="cursor-info">Наведите курсор на спектр</div>
+        <div id="cursor-info">Наведите курсор или коснитесь спектра</div>
         <div id="status">Подключение...</div>
     </div>
 
-    <div class="container">
-        <canvas id="ruler" width="2048" height="28"></canvas>
-        <canvas id="spectrum" width="2048" height="170"></canvas>
-        <canvas id="waterfall" width="2048" height="500"></canvas>
+    <div class="markers-bar" id="markersBar" style="display:none;">
+        <span class="markers-title">Закладки:</span>
+    </div>
+
+    <div class="container" id="canvasContainer">
+        <canvas id="ruler"></canvas>
+        <canvas id="spectrum"></canvas>
+        <canvas id="waterfall"></canvas>
     </div>
 
     <div class="controls">
         <div class="group">
-            <button id="zoomAll" class="active">240–280 MHz (Весь)</button>
-            <button id="zoomCore">248–268 MHz (Стволы)</button>
-            <button id="autoLevelBtn">Авто-уровень</button>
+            <button id="zoomInBtn">Зум +</button>
+            <button id="zoomOutBtn">Зум −</button>
+            <button id="zoomResetBtn">1.0x</button>
+            <span id="zoomLabel" style="color:#79c0ff; font-weight:bold;">1.0x</span>
+            <span class="hint">Колёсико / щипок — зум · Свайп / ЛКМ — сдвиг · Клик по метке — переход</span>
         </div>
         <div class="group">
-            <label>Шум (Min): <input type="range" id="minDb" min="-120" max="-10" value="-80"> <span id="minVal">-80</span> dB</label>
-            <label>Пик (Max): <input type="range" id="maxDb" min="-90" max="20" value="-30"> <span id="maxVal">-30</span> dB</label>
+            <button id="autoLevelBtn">Авто-контраст</button>
+            <label>Шум: <input type="range" id="minDb" min="-120" max="-10" value="-80"> <span id="minVal">-80</span></label>
+            <label>Пик: <input type="range" id="maxDb" min="-90" max="20" value="-45"> <span id="maxVal">-45</span></label>
+            <label><input type="checkbox" id="showMarkers" checked> Метки</label>
             <label><input type="checkbox" id="showMaxHold" checked> Max Hold</label>
             <button id="resetMaxBtn">Сброс пиков</button>
         </div>
@@ -128,52 +206,424 @@
     <script>
         // ВПИШИТЕ СЮДА ВАШ HTTPS АДРЕС KEENDNS:
         const API_URL = 'https://spctr.satcom-uhf.keenetic.pro/spectrum.json';
+        const MARKERS_URL = './markers.json';
+
+        const FULL_START = 240.0;
+        const FULL_END = 270.0;
+        const FULL_SPAN = FULL_END - FULL_START;
 
         const ruler = document.getElementById('ruler'), rCtx = ruler.getContext('2d');
         const spec = document.getElementById('spectrum'), sCtx = spec.getContext('2d');
         const wf = document.getElementById('waterfall'), wCtx = wf.getContext('2d');
-        
+
+        // Тайловый offscreen-буфер (секции по 4096 px) для полной совместимости с мобильными GPU
+        const TILE_W = 4096;
+        const MAX_HISTORY = 260;
+        let offTiles = [];
+        let totalDataLen = 6000;
+
+        function initOffscreenTiles(len) {
+            totalDataLen = len;
+            const numTiles = Math.max(1, Math.ceil(len / TILE_W));
+            const newTiles = [];
+            for (let i = 0; i < numTiles; i++) {
+                const c = document.createElement('canvas');
+                c.width = TILE_W;
+                c.height = MAX_HISTORY;
+                const ctx = c.getContext('2d', { alpha: false });
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, TILE_W, MAX_HISTORY);
+                if (offTiles[i]) ctx.drawImage(offTiles[i].canvas, 0, 0);
+                newTiles.push({ canvas: c, ctx: ctx });
+            }
+            offTiles = newTiles;
+        }
+        initOffscreenTiles(6000);
+
         const minSlider = document.getElementById('minDb');
         const maxSlider = document.getElementById('maxDb');
         const showMaxHold = document.getElementById('showMaxHold');
+        const showMarkers = document.getElementById('showMarkers');
         
-        let viewStart = 240.0;
-        let viewEnd = 280.0;
+        let viewStart = FULL_START;
+        let viewEnd = FULL_END;
         let lastTs = 0;
         let currentData = null;
         let maxHoldData = null;
+        let historyRows = [];
         let autoCalibrated = false;
+        let renderPending = false;
+        let markersList = [];
+        let markerHitboxes = [];
 
-        minSlider.oninput = () => document.getElementById('minVal').textContent = minSlider.value;
-        maxSlider.oninput = () => document.getElementById('maxVal').textContent = maxSlider.value;
-        document.getElementById('resetMaxBtn').onclick = () => { maxHoldData = null; };
+        // Загрузка закладок из markers.json
+        async function loadMarkers() {
+            try {
+                const res = await fetch(MARKERS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data) && data.length > 0) {
+                    markersList = data.filter(m => typeof m.freq === 'number' && m.freq >= FULL_START && m.freq <= FULL_END);
+                    renderMarkersBar();
+                    requestRender();
+                }
+            } catch (e) {
+                // Если markers.json отсутствует или невалиден, просто работаем без закладок
+            }
+        }
 
-        document.getElementById('zoomAll').onclick = (e) => {
-            viewStart = 240.0; viewEnd = 280.0;
-            e.target.classList.add('active');
-            document.getElementById('zoomCore').classList.remove('active');
-            wCtx.fillStyle = '#000'; wCtx.fillRect(0, 0, wf.width, wf.height);
+        function jumpToMarker(m) {
+            const targetSpan = m.zoom_span ? Math.max(0.25, Math.min(FULL_SPAN, m.zoom_span)) : 1.5;
+            let newStart = m.freq - targetSpan / 2;
+            let newEnd = m.freq + targetSpan / 2;
+            if (newStart < FULL_START) { newStart = FULL_START; newEnd = FULL_START + targetSpan; }
+            if (newEnd > FULL_END) { newEnd = FULL_END; newStart = FULL_END - targetSpan; }
+            viewStart = newStart;
+            viewEnd = newEnd;
+            updateZoomLabel();
+            requestRender();
+            document.getElementById('cursor-info').textContent = `Закладка: ${m.label} (${m.freq.toFixed(3)} MHz)`;
+        }
+
+        function renderMarkersBar() {
+            const bar = document.getElementById('markersBar');
+            if (markersList.length === 0) {
+                bar.style.display = 'none';
+                resizeCanvases();
+                return;
+            }
+            bar.style.display = 'flex';
+            bar.innerHTML = '<span class="markers-title">Закладки:</span>';
+            markersList.forEach(m => {
+                const chip = document.createElement('button');
+                chip.className = 'marker-chip';
+                const color = m.color || '#ffa657';
+                chip.innerHTML = `<span class="marker-dot" style="background:${color}"></span><span>${m.label}</span>`;
+                chip.onclick = () => jumpToMarker(m);
+                bar.appendChild(chip);
+            });
+            resizeCanvases();
+        }
+
+        // Адаптивный ресайз внутренних буферов холстов под реальный размер экрана
+        function resizeCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            [ruler, spec, wf].forEach(c => {
+                const rect = c.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) {
+                    const targetW = Math.round(rect.width * dpr);
+                    const targetH = Math.round(rect.height * dpr);
+                    if (c.width !== targetW || c.height !== targetH) {
+                        c.width = targetW;
+                        c.height = targetH;
+                    }
+                }
+            });
+            requestRender();
+        }
+        window.addEventListener('resize', resizeCanvases);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvases, 150));
+
+        // Предрасчитанная таблица цветов (256 градаций)
+        const colorLUT = new Uint32Array(256);
+        function buildColorLUT() {
+            for (let i = 0; i < 256; i++) {
+                let norm = Math.pow(i / 255, 0.75);
+                let r = 0, g = 0, b = 0;
+                if (norm < 0.2) {
+                    b = Math.floor((norm / 0.2) * 160);
+                } else if (norm < 0.45) {
+                    const t = (norm - 0.2) / 0.25;
+                    g = Math.floor(t * 230);
+                    b = Math.floor(160 + t * 95);
+                } else if (norm < 0.75) {
+                    const t = (norm - 0.45) / 0.3;
+                    r = Math.floor(t * 255);
+                    g = Math.floor(230 + t * 25);
+                    b = Math.floor(255 * (1 - t));
+                } else {
+                    const t = (norm - 0.75) / 0.25;
+                    r = 255;
+                    g = Math.floor(255 * (1 - t));
+                }
+                colorLUT[i] = (255 << 24) | (b << 16) | (g << 8) | r;
+            }
+        }
+        buildColorLUT();
+
+        function pushRowToOffscreen(rawRow) {
+            const len = rawRow.length;
+            if (len === 0) return;
+            if (len !== totalDataLen || offTiles.length === 0) {
+                initOffscreenTiles(len);
+            }
+
+            const min = parseFloat(minSlider.value);
+            const max = parseFloat(maxSlider.value);
+            const invRange = 255 / Math.max(1, max - min);
+
+            for (let t = 0; t < offTiles.length; t++) {
+                const tile = offTiles[t];
+                const startX = t * TILE_W;
+                const endX = Math.min(len, startX + TILE_W);
+                const sliceLen = endX - startX;
+                if (sliceLen <= 0) break;
+
+                tile.ctx.drawImage(tile.canvas, 0, 0, TILE_W, MAX_HISTORY - 1, 0, 1, TILE_W, MAX_HISTORY - 1);
+
+                const imgData = tile.ctx.createImageData(sliceLen, 1);
+                const buf32 = new Uint32Array(imgData.data.buffer);
+                for (let x = 0; x < sliceLen; x++) {
+                    let idx = ((rawRow[startX + x] - min) * invRange) | 0;
+                    if (idx < 0) idx = 0;
+                    else if (idx > 255) idx = 255;
+                    buf32[x] = colorLUT[idx];
+                }
+                tile.ctx.putImageData(imgData, 0, 0);
+            }
+        }
+
+        function rebuildOffscreenFromHistory() {
+            if (historyRows.length === 0) return;
+            const len = historyRows[0].length;
+            if (len !== totalDataLen || offTiles.length === 0) {
+                initOffscreenTiles(len);
+            }
+
+            const rowsToDraw = Math.min(historyRows.length, MAX_HISTORY);
+            const min = parseFloat(minSlider.value);
+            const max = parseFloat(maxSlider.value);
+            const invRange = 255 / Math.max(1, max - min);
+
+            for (let t = 0; t < offTiles.length; t++) {
+                const tile = offTiles[t];
+                const startX = t * TILE_W;
+                const endX = Math.min(len, startX + TILE_W);
+                const sliceLen = endX - startX;
+                if (sliceLen <= 0) break;
+
+                const imgData = tile.ctx.createImageData(sliceLen, rowsToDraw);
+                const buf32 = new Uint32Array(imgData.data.buffer);
+
+                for (let r = 0; r < rowsToDraw; r++) {
+                    const row = historyRows[r];
+                    const rowOffset = r * sliceLen;
+                    for (let x = 0; x < sliceLen; x++) {
+                        let idx = ((row[startX + x] - min) * invRange) | 0;
+                        if (idx < 0) idx = 0;
+                        else if (idx > 255) idx = 255;
+                        buf32[rowOffset + x] = colorLUT[idx];
+                    }
+                }
+                tile.ctx.fillStyle = '#000';
+                tile.ctx.fillRect(0, 0, TILE_W, MAX_HISTORY);
+                tile.ctx.putImageData(imgData, 0, 0);
+            }
+            requestRender();
+        }
+
+        function renderViewport() {
+            renderPending = false;
+            if (wf.width === 0 || wf.height === 0) return;
+
+            const sxGlobal = ((viewStart - FULL_START) / FULL_SPAN) * totalDataLen;
+            const swGlobal = ((viewEnd - viewStart) / FULL_SPAN) * totalDataLen;
+            const exGlobal = sxGlobal + swGlobal;
+
+            wCtx.imageSmoothingEnabled = swGlobal < wf.width;
+            wCtx.fillStyle = '#000';
+            wCtx.fillRect(0, 0, wf.width, wf.height);
+
+            for (let t = 0; t < offTiles.length; t++) {
+                const tileStart = t * TILE_W;
+                const tileEnd = Math.min(totalDataLen, tileStart + TILE_W);
+
+                const interStart = Math.max(sxGlobal, tileStart);
+                const interEnd = Math.min(exGlobal, tileEnd);
+
+                if (interEnd > interStart) {
+                    const srcX = interStart - tileStart;
+                    const srcW = interEnd - interStart;
+                    const dstX = ((interStart - sxGlobal) / swGlobal) * wf.width;
+                    const dstW = (srcW / swGlobal) * wf.width;
+
+                    wCtx.drawImage(offTiles[t].canvas, srcX, 0, srcW, MAX_HISTORY, dstX, 0, dstW, wf.height);
+                }
+            }
+
+            // Полупрозрачные вертикальные направляющие закладок поверх водопада
+            if (showMarkers.checked && markersList.length > 0) {
+                const span = viewEnd - viewStart;
+                markersList.forEach(m => {
+                    if (m.freq >= viewStart && m.freq <= viewEnd) {
+                        const x = ((m.freq - viewStart) / span) * wf.width;
+                        wCtx.strokeStyle = (m.color || '#ffa657') + '44';
+                        wCtx.lineWidth = 1;
+                        wCtx.beginPath();
+                        wCtx.moveTo(x, 0);
+                        wCtx.lineTo(x, wf.height);
+                        wCtx.stroke();
+                    }
+                });
+            }
+
             drawRuler();
+            if (currentData) drawSpectrumLine(currentData.data);
+        }
+
+        function requestRender() {
+            if (!renderPending) {
+                renderPending = true;
+                requestAnimationFrame(renderViewport);
+            }
+        }
+
+        minSlider.oninput = () => { document.getElementById('minVal').textContent = minSlider.value; rebuildOffscreenFromHistory(); };
+        maxSlider.oninput = () => { document.getElementById('maxVal').textContent = maxSlider.value; rebuildOffscreenFromHistory(); };
+        showMaxHold.onchange = () => requestRender();
+        showMarkers.onchange = () => requestRender();
+        document.getElementById('resetMaxBtn').onclick = () => { maxHoldData = null; requestRender(); };
+
+        function updateZoomLabel() {
+            const zoom = (FULL_SPAN / (viewEnd - viewStart)).toFixed(1);
+            document.getElementById('zoomLabel').textContent = zoom + 'x';
+        }
+
+        function setZoom(centerFreq, factor) {
+            const curSpan = viewEnd - viewStart;
+            let newSpan = curSpan / factor;
+            newSpan = Math.max(0.25, Math.min(FULL_SPAN, newSpan));
+            const ratio = (centerFreq - viewStart) / curSpan;
+            let newStart = centerFreq - ratio * newSpan;
+            let newEnd = newStart + newSpan;
+
+            if (newStart < FULL_START) { newStart = FULL_START; newEnd = FULL_START + newSpan; }
+            if (newEnd > FULL_END) { newEnd = FULL_END; newStart = FULL_END - newSpan; }
+
+            viewStart = newStart;
+            viewEnd = newEnd;
+            updateZoomLabel();
+            requestRender();
+        }
+
+        document.getElementById('zoomInBtn').onclick = () => setZoom((viewStart + viewEnd) / 2, 1.5);
+        document.getElementById('zoomOutBtn').onclick = () => setZoom((viewStart + viewEnd) / 2, 1 / 1.5);
+        document.getElementById('zoomResetBtn').onclick = () => {
+            viewStart = FULL_START; viewEnd = FULL_END;
+            updateZoomLabel();
+            requestRender();
         };
 
-        document.getElementById('zoomCore').onclick = (e) => {
-            viewStart = 248.0; viewEnd = 268.0;
-            e.target.classList.add('active');
-            document.getElementById('zoomAll').classList.remove('active');
-            wCtx.fillStyle = '#000'; wCtx.fillRect(0, 0, wf.width, wf.height);
-            drawRuler();
-        };
+        // Колёсико мыши на десктопе
+        function onWheel(e) {
+            e.preventDefault();
+            const rect = e.target.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const centerFreq = viewStart + ratio * (viewEnd - viewStart);
+            const factor = e.deltaY < 0 ? 1.35 : (1 / 1.35);
+            setZoom(centerFreq, factor);
+        }
+        wf.addEventListener('wheel', onWheel, { passive: false });
+        spec.addEventListener('wheel', onWheel, { passive: false });
+
+        // Универсальные жесты (мышь + один палец свайп + два пальца pinch-to-zoom)
+        const activePointers = new Map();
+        let prevPinchDist = 0;
+        let isPanning = false;
+        let panStartX = 0;
+        let panStartView = 0;
+
+        function getPinchInfo(rect) {
+            const pts = Array.from(activePointers.values());
+            const dx = pts[0].clientX - pts[1].clientX;
+            const dy = pts[0].clientY - pts[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            const midX = (pts[0].clientX + pts[1].clientX) / 2;
+            const ratio = Math.max(0, Math.min(1, (midX - rect.left) / rect.width));
+            return { dist, ratio };
+        }
+
+        function onPointerDown(e) {
+            e.target.setPointerCapture(e.pointerId);
+            activePointers.set(e.pointerId, e);
+            const rect = e.target.getBoundingClientRect();
+
+            if (activePointers.size === 1) {
+                isPanning = true;
+                panStartX = e.clientX;
+                panStartView = viewStart;
+                updateCursorReadout(e.clientX, rect);
+            } else if (activePointers.size === 2) {
+                isPanning = false;
+                prevPinchDist = getPinchInfo(rect).dist;
+            }
+        }
+
+        function onPointerMove(e) {
+            if (activePointers.has(e.pointerId)) {
+                activePointers.set(e.pointerId, e);
+            }
+            const rect = e.target.getBoundingClientRect();
+
+            if (activePointers.size === 2) {
+                const { dist, ratio } = getPinchInfo(rect);
+                if (prevPinchDist > 10 && dist > 10) {
+                    const factor = dist / prevPinchDist;
+                    const centerFreq = viewStart + ratio * (viewEnd - viewStart);
+                    setZoom(centerFreq, factor);
+                }
+                prevPinchDist = dist;
+            } else if (activePointers.size === 1 && isPanning) {
+                const dxRatio = (e.clientX - panStartX) / rect.width;
+                const span = viewEnd - viewStart;
+                let newStart = panStartView - dxRatio * span;
+                newStart = Math.max(FULL_START, Math.min(FULL_END - span, newStart));
+                viewStart = newStart;
+                viewEnd = newStart + span;
+                requestRender();
+            } else if (activePointers.size === 0) {
+                updateCursorReadout(e.clientX, rect);
+            }
+        }
+
+        function onPointerUp(e) {
+            activePointers.delete(e.pointerId);
+            if (activePointers.size < 2) prevPinchDist = 0;
+            if (activePointers.size === 0) isPanning = false;
+        }
+
+        [wf, spec].forEach(el => {
+            el.addEventListener('pointerdown', onPointerDown);
+            el.addEventListener('pointermove', onPointerMove);
+            el.addEventListener('pointerup', onPointerUp);
+            el.addEventListener('pointercancel', onPointerUp);
+        });
+
+        // Клик по закладке прямо на линейке частот
+        ruler.addEventListener('click', (e) => {
+            if (!showMarkers.checked || markerHitboxes.length === 0) return;
+            const rect = ruler.getBoundingClientRect();
+            const dpr = ruler.width / rect.width;
+            const clickX = (e.clientX - rect.left) * dpr;
+            for (const box of markerHitboxes) {
+                if (clickX >= box.x1 && clickX <= box.x2) {
+                    jumpToMarker(box.marker);
+                    break;
+                }
+            }
+        });
 
         function autoCalibrate(data) {
             if (!data || data.length === 0) return;
             const sorted = [...data].sort((a, b) => a - b);
-            const noiseFloor = Math.round(sorted[Math.floor(sorted.length * 0.25)]);
+            const noiseFloor = Math.round(sorted[Math.floor(sorted.length * 0.35)]);
             const newMin = Math.max(-120, Math.min(-10, noiseFloor + 1));
-            const newMax = Math.max(-90, Math.min(20, newMin + 45));
+            const newMax = Math.max(-90, Math.min(20, newMin + 28));
             minSlider.value = newMin;
             maxSlider.value = newMax;
             document.getElementById('minVal').textContent = newMin;
             document.getElementById('maxVal').textContent = newMax;
+            rebuildOffscreenFromHistory();
         }
 
         document.getElementById('autoLevelBtn').onclick = () => {
@@ -181,72 +631,159 @@
         };
 
         function drawRuler() {
+            const w = ruler.width, h = ruler.height;
             rCtx.fillStyle = '#161b22';
-            rCtx.fillRect(0, 0, ruler.width, ruler.height);
+            rCtx.fillRect(0, 0, w, h);
             const span = viewEnd - viewStart;
-
-            if (viewStart === 240.0 && viewEnd === 280.0) {
-                const x248 = ((248 - 240) / 40) * ruler.width;
-                const x268 = ((268 - 240) / 40) * ruler.width;
-                rCtx.fillStyle = 'rgba(56, 139, 253, 0.14)';
-                rCtx.fillRect(x248, 0, x268 - x248, ruler.height);
-            }
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
             rCtx.fillStyle = '#8b949e';
-            rCtx.font = '14px monospace';
-            const step = span <= 20 ? 0.5 : 1;
-            const labelStep = span <= 20 ? 2 : 4;
+            rCtx.font = `${Math.round(11 * dpr)}px monospace`;
 
-            for (let f = viewStart; f <= viewEnd; f = Math.round((f + step) * 10) / 10) {
-                const x = ((f - viewStart) / span) * ruler.width;
-                const isMajor = (Math.abs(f % labelStep) < 0.01);
-                rCtx.fillRect(x, isMajor ? 16 : 21, 1.5, isMajor ? 12 : 7);
-                if (isMajor && f < viewEnd) {
-                    rCtx.fillText(f + ' MHz', x + 5, 14);
+            let step = 1.0, labelStep = 2.0;
+            if (span <= 0.6) { step = 0.01; labelStep = 0.05; }
+            else if (span <= 1.5) { step = 0.025; labelStep = 0.1; }
+            else if (span <= 3.5) { step = 0.05; labelStep = 0.25; }
+            else if (span <= 8.0) { step = 0.1; labelStep = 0.5; }
+            else if (span <= 16.0) { step = 0.25; labelStep = 1.0; }
+            else if (span <= 24.0) { step = 0.5; labelStep = 2.0; }
+
+            const firstTick = Math.ceil(viewStart / step) * step;
+            for (let f = firstTick; f <= viewEnd + 0.0001; f += step) {
+                const freq = Math.round(f * 1000) / 1000;
+                const x = ((freq - viewStart) / span) * w;
+                const isMajor = Math.abs((freq / labelStep) - Math.round(freq / labelStep)) < 0.01;
+                rCtx.fillRect(x, isMajor ? h - 10 * dpr : h - 5 * dpr, Math.max(1, dpr), isMajor ? 10 * dpr : 5 * dpr);
+                if (isMajor && x < w - 55 * dpr) {
+                    const label = span <= 8 ? freq.toFixed(2) : freq.toFixed(1);
+                    rCtx.fillText(label, x + 4 * dpr, h - 4 * dpr);
                 }
             }
-        }
-        drawRuler();
 
-        function getColor(val, min, max) {
-            let norm = (val - min) / (max - min);
-            norm = Math.max(0, Math.min(1, norm));
-            let r = 0, g = 0, b = 0;
-            if (norm < 0.25) {
-                b = Math.floor((norm / 0.25) * 180);
-            } else if (norm < 0.5) {
-                const t = (norm - 0.25) / 0.25;
-                g = Math.floor(t * 220);
-                b = Math.floor(180 + t * 75);
-            } else if (norm < 0.75) {
-                const t = (norm - 0.5) / 0.25;
-                r = Math.floor(t * 255);
-                g = Math.floor(220 + t * 35);
-                b = Math.floor(255 * (1 - t));
-            } else {
-                const t = (norm - 0.75) / 0.25;
-                r = 255;
-                g = Math.floor(255 * (1 - t));
+            // Отрисовка флажков закладок в верхней части линейки
+            markerHitboxes = [];
+            if (showMarkers.checked && markersList.length > 0) {
+                rCtx.font = `bold ${Math.round(10 * dpr)}px sans-serif`;
+                markersList.forEach(m => {
+                    if (m.freq >= viewStart && m.freq <= viewEnd) {
+                        const x = ((m.freq - viewStart) / span) * w;
+                        const color = m.color || '#ffa657';
+                        const textW = rCtx.measureText(m.label).width;
+                        const pad = 5 * dpr;
+                        const tagW = textW + pad * 2;
+                        const tagH = 15 * dpr;
+
+                        // Вертикальный маркер
+                        rCtx.fillStyle = color;
+                        rCtx.fillRect(x - dpr, 0, 2 * dpr, h);
+
+                        // Плашка с названием
+                        let tagX = x;
+                        if (tagX + tagW > w) tagX = Math.max(0, x - tagW);
+                        rCtx.fillStyle = color;
+                        rCtx.fillRect(tagX, 1 * dpr, tagW, tagH);
+
+                        rCtx.fillStyle = '#0d1117';
+                        rCtx.fillText(m.label, tagX + pad, 12 * dpr);
+
+                        markerHitboxes.push({ x1: tagX, x2: tagX + tagW, marker: m });
+                    }
+                });
             }
-            return `rgb(${r},${g},${b})`;
         }
 
-        function getSliceForView(arr) {
-            const totalStart = 240.0;
-            const totalSpan = 40.0;
-            const startIdx = Math.max(0, Math.floor(((viewStart - totalStart) / totalSpan) * arr.length));
-            const endIdx = Math.min(arr.length, Math.ceil(((viewEnd - totalStart) / totalSpan) * arr.length));
-            return arr.slice(startIdx, endIdx);
+        function drawSpectrumLine(rawData) {
+            if (!rawData || rawData.length === 0) return;
+            const startIdx = Math.max(0, Math.floor(((viewStart - FULL_START) / FULL_SPAN) * rawData.length));
+            const endIdx = Math.min(rawData.length, Math.ceil(((viewEnd - FULL_START) / FULL_SPAN) * rawData.length));
+            const count = endIdx - startIdx;
+            if (count <= 0) return;
+
+            const min = parseFloat(minSlider.value);
+            const max = parseFloat(maxSlider.value);
+            const invRange = spec.height / Math.max(1, max - min);
+            const w = spec.width;
+
+            sCtx.fillStyle = '#0d1117';
+            sCtx.fillRect(0, 0, w, spec.height);
+            sCtx.strokeStyle = '#21262d';
+            sCtx.lineWidth = 1;
+            const gridStep = Math.max(25, Math.floor(spec.height / 5));
+            for (let y = gridStep; y < spec.height; y += gridStep) {
+                sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
+            }
+
+            // Вертикальные линии и полосы полосы пропускания закладок на спектре
+            if (showMarkers.checked && markersList.length > 0) {
+                const span = viewEnd - viewStart;
+                markersList.forEach(m => {
+                    if (m.freq >= viewStart && m.freq <= viewEnd) {
+                        const x = ((m.freq - viewStart) / span) * w;
+                        const color = m.color || '#ffa657';
+                        if (m.width_khz && m.width_khz > 0) {
+                            const bwMhz = m.width_khz / 1000.0;
+                            const bwPx = (bwMhz / span) * w;
+                            sCtx.fillStyle = color + '18';
+                            sCtx.fillRect(x - bwPx / 2, 0, bwPx, spec.height);
+                        }
+                        sCtx.strokeStyle = color + '66';
+                        sCtx.lineWidth = 1;
+                        sCtx.beginPath();
+                        sCtx.moveTo(x, 0);
+                        sCtx.lineTo(x, spec.height);
+                        sCtx.stroke();
+                    }
+                });
+            }
+
+            const binsPerPx = count / w;
+
+            if (showMaxHold.checked && maxHoldData) {
+                sCtx.strokeStyle = 'rgba(248, 81, 73, 0.65)';
+                sCtx.lineWidth = 1.2;
+                sCtx.beginPath();
+                for (let x = 0; x < w; x++) {
+                    let peak = -999;
+                    if (binsPerPx >= 1) {
+                        const i0 = startIdx + Math.floor(x * binsPerPx);
+                        const i1 = Math.min(endIdx, startIdx + Math.max(Math.floor(x * binsPerPx) + 1, Math.floor((x + 1) * binsPerPx)));
+                        for (let i = i0; i < i1; i++) if (maxHoldData[i] > peak) peak = maxHoldData[i];
+                    } else {
+                        const pos = startIdx + x * binsPerPx;
+                        const i0 = Math.floor(pos), i1 = Math.min(rawData.length - 1, i0 + 1);
+                        peak = maxHoldData[i0] * (1 - (pos - i0)) + maxHoldData[i1] * (pos - i0);
+                    }
+                    let y = spec.height - ((peak - min) * invRange);
+                    y = Math.max(0, Math.min(spec.height, y));
+                    if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+                }
+                sCtx.stroke();
+            }
+
+            sCtx.strokeStyle = '#58a6ff';
+            sCtx.lineWidth = 1.5;
+            sCtx.beginPath();
+            for (let x = 0; x < w; x++) {
+                let peak = -999;
+                if (binsPerPx >= 1) {
+                    const i0 = startIdx + Math.floor(x * binsPerPx);
+                    const i1 = Math.min(endIdx, startIdx + Math.max(Math.floor(x * binsPerPx) + 1, Math.floor((x + 1) * binsPerPx)));
+                    for (let i = i0; i < i1; i++) if (rawData[i] > peak) peak = rawData[i];
+                } else {
+                    const pos = startIdx + x * binsPerPx;
+                    const i0 = Math.floor(pos), i1 = Math.min(rawData.length - 1, i0 + 1);
+                    peak = rawData[i0] * (1 - (pos - i0)) + rawData[i1] * (pos - i0);
+                }
+                let y = spec.height - ((peak - min) * invRange);
+                y = Math.max(0, Math.min(spec.height, y));
+                if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+            }
+            sCtx.stroke();
         }
 
         function updateDisplay(payload) {
             const rawData = payload.data;
             if (!rawData || rawData.length === 0) return;
-
-            if (!autoCalibrated) {
-                autoCalibrate(rawData);
-                autoCalibrated = true;
-            }
 
             if (!maxHoldData || maxHoldData.length !== rawData.length) {
                 maxHoldData = [...rawData];
@@ -256,62 +793,16 @@
                 }
             }
 
-            const data = getSliceForView(rawData);
-            const maxData = getSliceForView(maxHoldData);
-            const min = parseFloat(minSlider.value);
-            const max = parseFloat(maxSlider.value);
-            const w = wf.width;
+            historyRows.unshift(rawData);
+            if (historyRows.length > MAX_HISTORY) historyRows.pop();
 
-            wCtx.drawImage(wf, 0, 0, w, wf.height - 2, 0, 2, w, wf.height - 2);
-
-            sCtx.fillStyle = '#0d1117';
-            sCtx.fillRect(0, 0, w, spec.height);
-            sCtx.strokeStyle = '#21262d';
-            sCtx.lineWidth = 1;
-            for (let y = 34; y < spec.height; y += 34) {
-                sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
+            if (!autoCalibrated) {
+                autoCalibrated = true;
+                autoCalibrate(rawData);
+            } else {
+                pushRowToOffscreen(rawData);
+                requestRender();
             }
-
-            const binsPerPx = data.length / w;
-
-            if (showMaxHold.checked) {
-                sCtx.strokeStyle = 'rgba(248, 81, 73, 0.6)';
-                sCtx.lineWidth = 1.2;
-                sCtx.beginPath();
-                for (let x = 0; x < w; x++) {
-                    const i0 = Math.floor(x * binsPerPx);
-                    const i1 = Math.max(i0 + 1, Math.floor((x + 1) * binsPerPx));
-                    let peak = -999;
-                    for (let i = i0; i < i1 && i < maxData.length; i++) {
-                        if (maxData[i] > peak) peak = maxData[i];
-                    }
-                    let normY = Math.max(0, Math.min(1, (peak - min) / (max - min)));
-                    const y = spec.height - (normY * spec.height);
-                    if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
-                }
-                sCtx.stroke();
-            }
-
-            sCtx.strokeStyle = '#58a6ff';
-            sCtx.lineWidth = 1.5;
-            sCtx.beginPath();
-
-            for (let x = 0; x < w; x++) {
-                const i0 = Math.floor(x * binsPerPx);
-                const i1 = Math.max(i0 + 1, Math.floor((x + 1) * binsPerPx));
-                let peak = -999;
-                for (let i = i0; i < i1 && i < data.length; i++) {
-                    if (data[i] > peak) peak = data[i];
-                }
-
-                wCtx.fillStyle = getColor(peak, min, max);
-                wCtx.fillRect(x, 0, 1, 2);
-
-                let normY = Math.max(0, Math.min(1, (peak - min) / (max - min)));
-                const y = spec.height - (normY * spec.height);
-                if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
-            }
-            sCtx.stroke();
         }
 
         async function fetchSpectrum() {
@@ -331,17 +822,24 @@
                 document.getElementById('status').textContent = 'Нет связи с сервером';
                 document.getElementById('status').style.color = '#f85149';
             }
-            setTimeout(fetchSpectrum, 800);
+            setTimeout(fetchSpectrum, 700);
         }
 
-        function handleHover(e) {
-            const rect = e.target.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        function updateCursorReadout(clientX, rect) {
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
             const span = viewEnd - viewStart;
-            const freq = (viewStart + ratio * span).toFixed(3);
+            const freqVal = viewStart + ratio * span;
+            const freq = freqVal.toFixed(3);
             let info = `Частота: ${freq} MHz`;
+
+            // Подсказка, если курсор рядом с известной закладкой
+            if (markersList.length > 0) {
+                const near = markersList.find(m => Math.abs(m.freq - freqVal) <= (span * 0.015));
+                if (near) info += ` [${near.label}]`;
+            }
+
             if (currentData && currentData.data.length > 0) {
-                const globalRatio = (parseFloat(freq) - 240.0) / 40.0;
+                const globalRatio = (freqVal - FULL_START) / FULL_SPAN;
                 const idx = Math.min(currentData.data.length - 1, Math.max(0, Math.floor(globalRatio * currentData.data.length)));
                 info += ` | Уровень: ${currentData.data[idx]} dB`;
                 if (maxHoldData) info += ` | Пик: ${maxHoldData[idx]} dB`;
@@ -349,9 +847,8 @@
             document.getElementById('cursor-info').textContent = info;
         }
 
-        wf.addEventListener('mousemove', handleHover);
-        spec.addEventListener('mousemove', handleHover);
-
+        resizeCanvases();
+        loadMarkers();
         fetchSpectrum();
     </script>
 </body>

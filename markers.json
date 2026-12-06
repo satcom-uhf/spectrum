@@ -1,0 +1,38 @@
+[
+  {
+    "freq": 250.35,
+    "label": "UFO-4 (250.350)",
+    "color": "#ff7b72",
+    "width_khz": 25
+  },
+  {
+    "freq": 250.45,
+    "label": "Пираты / Голос",
+    "color": "#79c0ff",
+    "width_khz": 10
+  },
+  {
+    "freq": 255.55,
+    "label": "UFO-2 / Канал 1",
+    "color": "#ffa657",
+    "width_khz": 25
+  },
+  {
+    "freq": 258.65,
+    "label": "Skynet / Маяк",
+    "color": "#d2a8ff",
+    "width_khz": 5
+  },
+  {
+    "freq": 260.45,
+    "label": "UFO-8 / Канал 2",
+    "color": "#7ee787",
+    "width_khz": 25
+  },
+  {
+    "freq": 262.15,
+    "label": "Телеметрия",
+    "color": "#56d4dd",
+    "width_khz": 15
+  }
+]
