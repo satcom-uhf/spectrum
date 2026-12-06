@@ -1,5 +1,5 @@
-// ВПИШИТЕ СЮДА ВАШ HTTPS АДРЕС KEENDNS (с /spectrum.bin на конце):
 const API_URL = 'https://spctr.satcom-uhf.keenetic.pro/spectrum.bin';
+const SESSION_ID = Math.random().toString(36).substring(2, 10);
 
 const BAND_START = 242.0;
 const BAND_END = 270.0;
@@ -368,7 +368,8 @@ function renderAll() {
 
 async function fetchSpectrum() {
     try {
-        const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(`${API_URL}?sid=${SESSION_ID}&t=${Date.now()}`, { cache: 'no-store' });
+
         if (!res.ok) throw new Error();
         const buffer = await res.arrayBuffer();
         if (buffer.byteLength <= 8) throw new Error();
@@ -400,8 +401,9 @@ async function fetchSpectrum() {
             pushWaterfallRow(decoded);
             scheduleRender();
 
+            const online = res.headers.get('X-Online-Users') || '1';
             const timeStr = new Date(ts * 1000).toLocaleTimeString();
-            document.getElementById('status').textContent = `Онлайн · ${timeStr} (${decoded.length} pts)`;
+            document.getElementById('status').textContent = `Онлайн · ${timeStr} · 👥 ${online}`;
             document.getElementById('status').style.color = '#3fb950';
         }
     } catch (e) {
