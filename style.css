@@ -1,0 +1,246 @@
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 6px 12px;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    font-size: 13px;
+}
+
+.title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.badge-live {
+    background: #238636;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 11px;
+}
+
+.nav-link {
+    color: #58a6ff;
+    text-decoration: none;
+    border: 1px solid #30363d;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #0d1117;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.nav-link:hover {
+    background: #30363d;
+}
+
+#cursor-info {
+    font-family: monospace;
+    color: #79c0ff;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+#status {
+    font-family: monospace;
+    color: #8b949e;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.markers-bar {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: #0d1117;
+    border-bottom: 1px solid #30363d;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.markers-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.markers-bar.hidden {
+    display: none;
+}
+
+.marker-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.marker-chip:hover {
+    background: #21262d;
+    border-color: #58a6ff;
+}
+
+.marker-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.viewport-wrapper {
+    flex: 1 1 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #000;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#ruler {
+    flex: 0 0 26px;
+    height: 26px;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+}
+
+#spectrum {
+    flex: 0 0 24%;
+    min-height: 90px;
+    max-height: 180px;
+    border-bottom: 1px solid #30363d;
+}
+
+#waterfall {
+    flex: 1 1 auto;
+    min-height: 120px;
+    cursor: grab;
+}
+
+#waterfall:active {
+    cursor: grabbing;
+}
+
+.controls {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    background: #161b22;
+    padding: 7px 12px;
+    border-top: 1px solid #30363d;
+}
+
+.group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+}
+
+button {
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    padding: 4px 9px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+button:hover {
+    background: #30363d;
+}
+
+button.active {
+    background: #1f6feb;
+    border-color: #388bfd;
+    color: #fff;
+}
+
+input[type="range"] {
+    vertical-align: middle;
+    width: 85px;
+}
+
+.zoom-badge {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: #58a6ff;
+}
+
+@media (max-width: 640px) {
+    .header {
+        padding: 5px 8px;
+        font-size: 12px;
+    }
+    .controls {
+        padding: 6px 8px;
+        gap: 6px 8px;
+        font-size: 11px;
+    }
+    input[type="range"] {
+        width: 68px;
+    }
+    button {
+        padding: 4px 7px;
+        font-size: 11px;
+    }
+    #spectrum {
+        flex: 0 0 22%;
+        min-height: 75px;
+    }
+}
