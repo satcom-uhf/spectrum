@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SATCOM 240–280 MHz // Live Spectrum</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: #0d1117;
+            color: #c9d1d9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #30363d;
+            font-size: 14px;
+        }
+        .title-group { display: flex; align-items: center; gap: 15px; }
+        .badge-live {
+            background: #238636;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        .nav-link {
+            color: #58a6ff;
+            text-decoration: none;
+            border: 1px solid #30363d;
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: #161b22;
+            transition: 0.2s;
+        }
+        .nav-link:hover { background: #30363d; }
+        #cursor-info { font-family: monospace; color: #79c0ff; font-size: 14px; }
+        #status { font-family: monospace; color: #8b949e; font-size: 13px; }
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            border: 1px solid #30363d;
+            background: #000;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        canvas { display: block; width: 100%; }
+        #ruler { height: 26px; background: #161b22; border-bottom: 1px solid #30363d; }
+        #spectrum { height: 160px; border-bottom: 1px solid #30363d; }
+        #waterfall { height: 480px; cursor: crosshair; }
+        .controls {
+            width: 100%;
+            max-width: 1280px;
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            background: #161b22;
+            padding: 10px 15px;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+        }
+        .sliders { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+        button {
+            background: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        button:hover { background: #30363d; }
+        input[type="range"] { vertical-align: middle; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title-group">
+            <span class="badge-live">LIVE</span>
+            <b>SATCOM 240–280 MHz</b>
+            <a href="/satcom-snapshots/" class="nav-link">📂 Архив суточных снимков (HackRF)</a>
+        </div>
+        <div id="cursor-info">Наведите курсор на спектр</div>
+        <div id="status">Подключение к приемнику...</div>
+    </div>
+
+    <div class="container">
+        <canvas id="ruler" width="1280" height="26"></canvas>
+        <canvas id="spectrum" width="1280" height="160"></canvas>
+        <canvas id="waterfall" width="1280" height="480"></canvas>
+    </div>
+
+    <div class="controls">
+        <div class="sliders">
+            <label>Мин. порог: <input type="range" id="minDb" min="-115" max="-40" value="-85"> <span id="minVal">-85</span> dB</label>
+            <label>Макс. порог: <input type="range" id="maxDb" min="-70" max="0" value="-35"> <span id="maxVal">-35</span> dB</label>
+            <label><input type="checkbox" id="showMaxHold" checked> Пики (Max Hold)</label>
+        </div>
+        <div>
+            <button id="resetMaxBtn">Сбросить пики</button>
+        </div>
+    </div>
+
+    <script>
+        // ВПИШИТЕ СЮДА ВАШ HTTPS АДРЕС KEENDNS:
+        const API_URL = 'https://ВАШ-ПОДДОМЕН.keenetic.pro/spectrum.json';
+
+        const ruler = document.getElementById('ruler'), rCtx = ruler.getContext('2d');
+        const spec = document.getElementById('spectrum'), sCtx = spec.getContext('2d');
+        const wf = document.getElementById('waterfall'), wCtx = wf.getContext('2d');
+        
+        const minSlider = document.getElementById('minDb');
+        const maxSlider = document.getElementById('maxDb');
+        const showMaxHold = document.getElementById('showMaxHold');
+        
+        let lastTs = 0;
+        let currentData = null;
+        let maxHoldData = null;
+
+        minSlider.oninput = () => document.getElementById('minVal').textContent = minSlider.value;
+        maxSlider.oninput = () => document.getElementById('maxVal').textContent = maxSlider.value;
+        document.getElementById('resetMaxBtn').onclick = () => { maxHoldData = null; };
+
+        function drawRuler() {
+            rCtx.fillStyle = '#161b22';
+            rCtx.fillRect(0, 0, ruler.width, ruler.height);
+            
+            const x248 = ((248 - 240) / 40) * ruler.width;
+            const x268 = ((268 - 240) / 40) * ruler.width;
+            rCtx.fillStyle = 'rgba(56, 139, 253, 0.12)';
+            rCtx.fillRect(x248, 0, x268 - x248, ruler.height);
+
+            rCtx.fillStyle = '#8b949e';
+            rCtx.font = '11px monospace';
+            for (let f = 240; f <= 280; f += 1) {
+                const x = ((f - 240) / 40) * ruler.width;
+                const isMajor = (f % 4 === 0);
+                rCtx.fillRect(x, isMajor ? 16 : 20, 1, isMajor ? 10 : 6);
+                if (isMajor && f < 280) {
+                    rCtx.fillText(f + ' MHz', x + 4, 13);
+                }
+            }
+        }
+        drawRuler();
+
+        function getColor(val, min, max) {
+            let norm = (val - min) / (max - min);
+            norm = Math.max(0, Math.min(1, norm));
+            const r = Math.min(255, Math.max(0, Math.floor(255 * (norm * 2 - 0.5))));
+            const g = Math.min(255, Math.max(0, Math.floor(255 * (1 - Math.abs(norm - 0.5) * 2))));
+            const b = Math.min(255, Math.max(0, Math.floor(255 * (1 - norm * 1.5))));
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function updateDisplay(payload) {
+            const data = payload.data;
+            if (!data || data.length === 0) return;
+
+            if (!maxHoldData || maxHoldData.length !== data.length) {
+                maxHoldData = [...data];
+            } else {
+                for (let i = 0; i < data.length; i++) {
+                    if (data[i] > maxHoldData[i]) maxHoldData[i] = data[i];
+                }
+            }
+
+            const min = parseFloat(minSlider.value);
+            const max = parseFloat(maxSlider.value);
+            const w = wf.width;
+
+            wCtx.drawImage(wf, 0, 0, w, wf.height - 2, 0, 2, w, wf.height - 2);
+
+            sCtx.fillStyle = '#0d1117';
+            sCtx.fillRect(0, 0, w, spec.height);
+            sCtx.strokeStyle = '#21262d';
+            sCtx.lineWidth = 1;
+            for (let y = 32; y < spec.height; y += 32) {
+                sCtx.beginPath(); sCtx.moveTo(0, y); sCtx.lineTo(w, y); sCtx.stroke();
+            }
+
+            if (showMaxHold.checked) {
+                sCtx.strokeStyle = 'rgba(248, 81, 73, 0.55)';
+                sCtx.lineWidth = 1;
+                sCtx.beginPath();
+                for (let x = 0; x < w; x++) {
+                    const idx = Math.floor((x / w) * maxHoldData.length);
+                    let normY = (maxHoldData[idx] - min) / (max - min);
+                    normY = Math.max(0, Math.min(1, normY));
+                    const y = spec.height - (normY * spec.height);
+                    if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+                }
+                sCtx.stroke();
+            }
+
+            sCtx.strokeStyle = '#58a6ff';
+            sCtx.lineWidth = 1.3;
+            sCtx.beginPath();
+
+            for (let x = 0; x < w; x++) {
+                const idx = Math.floor((x / w) * data.length);
+                const db = data[idx];
+
+                wCtx.fillStyle = getColor(db, min, max);
+                wCtx.fillRect(x, 0, 1, 2);
+
+                let normY = (db - min) / (max - min);
+                normY = Math.max(0, Math.min(1, normY));
+                const y = spec.height - (normY * spec.height);
+                if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+            }
+            sCtx.stroke();
+        }
+
+        async function fetchSpectrum() {
+            try {
+                const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) throw new Error();
+                const json = await res.json();
+                if (json.ts && json.ts !== lastTs) {
+                    lastTs = json.ts;
+                    currentData = json;
+                    updateDisplay(json);
+                    const timeStr = new Date(json.ts * 1000).toLocaleTimeString();
+                    document.getElementById('status').textContent = `Онлайн · ${timeStr}`;
+                    document.getElementById('status').style.color = '#3fb950';
+                }
+            } catch (e) {
+                document.getElementById('status').textContent = 'Нет связи с сервером';
+                document.getElementById('status').style.color = '#f85149';
+            }
+            setTimeout(fetchSpectrum, 800);
+        }
+
+        function handleHover(e) {
+            const rect = e.target.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const freq = (240 + ratio * 40).toFixed(3);
+            let info = `Частота: ${freq} MHz`;
+            if (currentData && currentData.data.length > 0) {
+                const idx = Math.floor(ratio * currentData.data.length);
+                info += ` | Текущий: ${currentData.data[idx]} dB`;
+                if (maxHoldData) info += ` | Пик: ${maxHoldData[idx]} dB`;
+            }
+            document.getElementById('cursor-info').textContent = info;
+        }
+
+        wf.addEventListener('mousemove', handleHover);
+        spec.addEventListener('mousemove', handleHover);
+
+        fetchSpectrum();
+    </script>
+</body>
+</html>
