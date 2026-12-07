@@ -119,7 +119,7 @@ function renderMarkersBar() {
         const uplinkInfo = m.uplink ? ` | TX ${m.uplink.toFixed(3)} MHz` : '';
         chip.title = `${m.label} · RX ${m.freq.toFixed(3)} MHz${uplinkInfo}`;
         const color = m.color || '#f0883e';
-        chip.innerHTML = `<span class="marker-dot" style="background:${color}"></span><span>${m.label}</span>`;
+        chip.innerHTML = `<span class="marker-dot" style="background:${color}"></span><span>${m.freq}</span>`;
         chip.onclick = () => jumpToMarker(m);
         markersBar.appendChild(chip);
     });
