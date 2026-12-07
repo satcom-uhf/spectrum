@@ -85,8 +85,7 @@ html, body {
     padding: 5px 10px;
     background: #0d1117;
     border-bottom: 1px solid #30363d;
-    overflow-x: auto;
-    scrollbar-width: none;
+    overflow-x: auto;    
     -webkit-overflow-scrolling: touch;
 }
 
