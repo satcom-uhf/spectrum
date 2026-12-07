@@ -1071,10 +1071,10 @@
   },
   {
     "freq": 253.725,
-    "uplink": 293.725,
+    "uplink": 294.450,
     "sat": "Intelsat 22 (72°E)",
     "ch": 122,
-    "label": "Intelsat 22 #122 (TX 293.725)",
+    "label": "Intelsat 22 (TX 294.450)",
     "color": "#3fb950",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1084,7 +1084,7 @@
     "uplink": 312.8,
     "sat": "Skynet 5D (53°E)",
     "ch": 127,
-    "label": "Skynet 5D #127 (TX 312.800)",
+    "label": "Skynet 5D (TX 312.800)",
     "color": "#ffa198",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1094,7 +1094,7 @@
     "uplink": 294.975,
     "sat": "Intelsat 22 (72°E)",
     "ch": 128,
-    "label": "Intelsat 22 #128 (TX 294.975)",
+    "label": "Intelsat 22 (TX 294.975)",
     "color": "#3fb950",
     "width_khz": 25,
     "zoom_span": 0.6
