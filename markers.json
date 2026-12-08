@@ -381,10 +381,10 @@
   },
   {
     "freq": 248.75,
-    "uplink": 300.25,
+    "uplink": 300.4,
     "sat": "Comsat BW2 (13.2°E)",
     "ch": 42,
-    "label": "Comsat BW2 #42 (TX 300.250)",
+    "label": "Comsat BW2 #42 (TX 300.400)",
     "color": "#f0883e",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -781,10 +781,10 @@
   },
   {
     "freq": 249.93,
-    "uplink": 308.75,
+    "uplink": 297.820,
     "sat": "Skynet 5B (25°E)",
     "ch": 90,
-    "label": "Skynet 5B #90 (TX 308.750)",
+    "label": "Skynet 5B #90 (TX 297.820)",
     "color": "#f85149",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -805,6 +805,16 @@
     "sat": "Skynet 5B (25°E)",
     "ch": 92,
     "label": "Skynet 5B #92 (TX 312.600)",
+    "color": "#f85149",
+    "width_khz": 25,
+    "zoom_span": 0.6
+  },
+  {
+    "freq": 250.35,
+    "uplink": 294.875,
+    "sat": "Skynet 5B (25°E)",
+    "ch": 920,
+    "label": "?? (TX 294.875)",
     "color": "#f85149",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -841,10 +851,10 @@
   },
   {
     "freq": 250.95,
-    "uplink": 299.5,
+    "uplink": 299.9,
     "sat": "UFO 2 (29°E)",
     "ch": 96,
-    "label": "UFO 2 #96 (TX 299.500)",
+    "label": "UFO 2 #96 (TX 299.900)",
     "color": "#58a6ff",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -871,10 +881,10 @@
   },
   {
     "freq": 251.575,
-    "uplink": 308.45,
+    "uplink": 311.975,
     "sat": "Comsat BW1 (63°E)",
     "ch": 99,
-    "label": "Comsat BW1 #99 (TX 308.450)",
+    "label": "Comsat BW1 #99 (TX 311.975)",
     "color": "#d29922",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1361,10 +1371,10 @@
   },
   {
     "freq": 257.2,
-    "uplink": 308.8,
+    "uplink": 310.475,
     "sat": "UFO 2 (29°E)",
     "ch": 157,
-    "label": "UFO 2 #157 (TX 308.800)",
+    "label": "UFO 2 #157 (TX 310.475)",
     "color": "#58a6ff",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1381,20 +1391,20 @@
   },
   {
     "freq": 257.3,
-    "uplink": 309.725,
+    "uplink": 308.200,
     "sat": "Skynet 4C (40°E)",
     "ch": 159,
-    "label": "Skynet 4C #159 (TX 309.725)",
+    "label": "Skynet 4C #159 (TX 308.200)",
     "color": "#da3633",
     "width_khz": 25,
     "zoom_span": 0.6
   },
   {
     "freq": 257.35,
-    "uplink": 307.2,
+    "uplink": 316.450,
     "sat": "Skynet 4C (40°E)",
     "ch": 160,
-    "label": "Skynet 4C #160 (TX 307.200)",
+    "label": "Skynet 4C #160 (TX 316.450)",
     "color": "#da3633",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1515,6 +1525,16 @@
     "sat": "Comsat BW1 (63°E)",
     "ch": 177,
     "label": "Comsat BW1 #177 (TX 317.925)",
+    "color": "#d29922",
+    "width_khz": 25,
+    "zoom_span": 0.6
+  },
+  {
+    "freq": 259.050,
+    "uplink": 317.75,
+    "sat": "???",
+    "ch": 1770,
+    "label": "??? (TX 317.75)",
     "color": "#d29922",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1781,10 +1801,10 @@
   },
   {
     "freq": 261.9,
-    "uplink": 316.8,
+    "uplink": 297.200,
     "sat": "Intelsat 22 (72°E)",
     "ch": 213,
-    "label": "Intelsat 22 #213 (TX 316.800)",
+    "label": "Intelsat 22 #213 (TX 297.200)",
     "color": "#3fb950",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -2091,10 +2111,10 @@
   },
   {
     "freq": 267.2,
-    "uplink": 308.2,
+    "uplink": 307.2,
     "sat": "Sicral 2 (37°E)",
     "ch": 259,
-    "label": "Sicral 2 #259 (TX 308.200)",
+    "label": "Sicral 2 #259 (TX 307.200)",
     "color": "#a371f7",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -2211,10 +2231,20 @@
   },
   {
     "freq": 269.65,
-    "uplink": 269.725,
+    "uplink": 310.65,
     "sat": "UFO 11 (75°E)",
     "ch": 274,
-    "label": "UFO 11 #274 (TX 269.725)",
+    "label": "UFO 11 #274 (TX 310.65)",
+    "color": "#388bfd",
+    "width_khz": 25,
+    "zoom_span": 0.6
+  },
+  {
+    "freq": 269.725,
+    "uplink": 295.15,
+    "sat": "UFO 11 (75°E)",
+    "ch": 275,
+    "label": "UFO 11 #277 (TX 295.15)",
     "color": "#388bfd",
     "width_khz": 25,
     "zoom_span": 0.6
