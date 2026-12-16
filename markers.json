@@ -1471,10 +1471,10 @@
   },
   {
     "freq": 258.225,
-    "uplink": 299.3,
+    "uplink": 299.225,
     "sat": "UFO 2 (29°E)",
     "ch": 169,
-    "label": "UFO 2 #169 (TX 299.300)",
+    "label": "UFO 2 #169 (TX 299.225)",
     "color": "#58a6ff",
     "width_khz": 25,
     "zoom_span": 0.6
@@ -1495,6 +1495,16 @@
     "sat": "UFO 11 (75°E)",
     "ch": 172,
     "label": "UFO 11 #172 (TX 299.500)",
+    "color": "#388bfd",
+    "width_khz": 25,
+    "zoom_span": 0.6
+  },
+   {
+    "freq": 258.6,
+    "uplink": 294.350,
+    "sat": "UFO 11 (75°E)",
+    "ch": 173,
+    "label": "#173 (TX 294.350)",
     "color": "#388bfd",
     "width_khz": 25,
     "zoom_span": 0.6
